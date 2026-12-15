@@ -1,0 +1,7 @@
+def double(x: int) -> int:
+    return x * 2
+
+
+print(double(21))
+print(double("ab"))
+print(double.__annotations__)
