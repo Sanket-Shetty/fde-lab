@@ -1,98 +1,54 @@
-"""Clean FreshCart order exports: fix values, quarantine bad rows, dedupe."""
+"""Clean FreshCart order exports with validated models: quarantine bad rows, dedupe, report."""
 
 import csv
 import json
 import logging
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from pathlib import Path
+
+from pydantic import ValidationError
 
 from fde_lab import config
 from fde_lab.ingest import read_orders
+from fde_lab.models import Order
 
 log = logging.getLogger(__name__)
 
-CITY_ALIASES = {
-    "mumbai": "Mumbai",
-    "pune": "Pune",
-    "bangalore": "Bengaluru",
-    "bengaluru": "Bengaluru",
-    "delhi": "Delhi",
-    "new delhi": "Delhi",
-    "hyderabad": "Hyderabad",
-}
-VALID_STATUSES = {"delivered", "cancelled", "returned", "pending"}
+
+def first_error(err: ValidationError) -> str:
+    """Short, human-readable reason from a Pydantic error."""
+    e = err.errors()[0]
+    where = ".".join(str(p) for p in e["loc"]) or "row"
+    return f"{where}: {e['msg']}"
 
 
-class DataError(ValueError):
-    """A value in the customer's data can't be cleaned."""
-
-
-def clean_amount(raw: str) -> float | None:
-    """'1,250.00' -> 1250.0; '' or 'NULL' -> None; anything else -> DataError."""
-    text = raw.strip().replace(",", "")
-    if text in ("", "NULL"):
-        return None
-    try:
-        return float(text)
-    except ValueError:
-        raise DataError(f"bad amount: {raw!r}") from None
-
-
-def normalise_city(raw: str) -> str:
-    """Map every spelling of a city to one standard name."""
-    key = raw.strip().lower()
-    if key not in CITY_ALIASES:
-        raise DataError(f"unknown city: {raw!r}")
-    return CITY_ALIASES[key]
-
-
-def clean_status(raw: str) -> str:
-    status = raw.strip().lower()
-    if status not in VALID_STATUSES:
-        raise DataError(f"unknown status: {raw!r}")
-    return status
-
-
-def clean_row(row: dict) -> dict:
-    """Return a cleaned copy of one raw CSV row (raises DataError if it can't)."""
-    return {
-        "order_id": int(row["order_id"]),
-        "order_date": date.fromisoformat(row["order_date"]),
-        "customer_id": row["customer_id"].strip(),
-        "store_id": row["store_id"].strip(),
-        "city": normalise_city(row["city"]),
-        "status": clean_status(row["status"]),
-        "amount": clean_amount(row["amount"]),
-    }
-
-
-def clean_orders(raw_rows: list[dict]) -> tuple[list[dict], list[dict]]:
-    """Split rows into (cleaned, rejected). Rejected rows keep an 'error' column."""
+def clean_orders(raw_rows: list[dict]) -> tuple[list[Order], list[dict]]:
+    """Split rows into (valid Orders, rejected rows with an 'error' column)."""
     cleaned, rejected = [], []
     for row in raw_rows:
         try:
-            cleaned.append(clean_row(row))
-        except (DataError, ValueError) as err:
-            rejected.append({**row, "error": str(err)})
+            cleaned.append(Order.model_validate(row))
+        except ValidationError as err:
+            rejected.append({**row, "error": first_error(err)})
     return cleaned, rejected
 
 
-def dedupe(rows: list[dict], key: str = "order_id") -> list[dict]:
-    """Keep the first row for each key."""
-    seen: set = set()
+def dedupe(orders: list[Order]) -> list[Order]:
+    """Keep the first Order for each order_id."""
+    seen: set[int] = set()
     unique = []
-    for row in rows:
-        if row[key] not in seen:
-            seen.add(row[key])
-            unique.append(row)
+    for o in orders:
+        if o.order_id not in seen:
+            seen.add(o.order_id)
+            unique.append(o)
     return unique
 
 
-def revenue_by_city(rows: list[dict]) -> dict[str, float]:
+def revenue_by_city(orders: list[Order]) -> dict[str, float]:
     totals: dict[str, float] = {}
-    for row in rows:
-        if row["status"] == "delivered" and row["amount"] is not None:
-            totals[row["city"]] = totals.get(row["city"], 0) + row["amount"]
+    for o in orders:
+        if o.is_revenue:
+            totals[o.city] = totals.get(o.city, 0) + o.amount
     ranked = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
     return {city: round(total, 2) for city, total in ranked}
 
@@ -112,7 +68,7 @@ def main() -> None:
     unique = dedupe(cleaned)
     out = Path("data/clean")
 
-    write_csv(unique, out / "orders_clean.csv")
+    write_csv([o.model_dump(mode="json") for o in unique], out / "orders_clean.csv")
     if rejected:
         write_csv(rejected, out / "orders_rejected.csv")
     for row in rejected:
@@ -124,7 +80,7 @@ def main() -> None:
         "clean_rows": len(unique),
         "duplicates_removed": len(cleaned) - len(unique),
         "rejected_rows": len(rejected),
-        "missing_amount": sum(1 for r in unique if r["amount"] is None),
+        "missing_amount": sum(1 for o in unique if o.amount is None),
         "delivered_revenue_by_city": revenue_by_city(unique),
     }
     (out / "report.json").write_text(json.dumps(report, indent=2))
