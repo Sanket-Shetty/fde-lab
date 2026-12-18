@@ -4,6 +4,7 @@ import csv
 import json
 import logging
 from datetime import UTC, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -13,6 +14,8 @@ from fde_lab.ingest import read_orders
 from fde_lab.models import Order
 
 log = logging.getLogger(__name__)
+
+CENT = Decimal("0.01")
 
 
 def first_error(err: ValidationError) -> str:
@@ -45,12 +48,13 @@ def dedupe(orders: list[Order]) -> list[Order]:
 
 
 def revenue_by_city(orders: list[Order]) -> dict[str, float]:
-    totals: dict[str, float] = {}
+    """Delivered revenue per city, summed exactly with Decimal (money!), highest first."""
+    totals: dict[str, Decimal] = {}
     for o in orders:
-        if o.is_revenue:
-            totals[o.city] = totals.get(o.city, 0) + o.amount
+        if o.is_revenue and o.amount is not None:
+            totals[o.city] = totals.get(o.city, Decimal("0")) + Decimal(str(o.amount))
     ranked = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
-    return {city: round(total, 2) for city, total in ranked}
+    return {city: float(total.quantize(CENT, ROUND_HALF_UP)) for city, total in ranked}
 
 
 def write_csv(rows: list[dict], path: Path) -> None:

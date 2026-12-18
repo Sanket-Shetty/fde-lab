@@ -13,9 +13,7 @@ log = logging.getLogger("fde_lab.cli")
 def main() -> None:
     parser = argparse.ArgumentParser(description="Profile FreshCart order exports.")
     parser.add_argument("folder", nargs="?", default=f"{config.DATA_DIR}/orders")
-    parser.add_argument(
-        "--column", default="status", choices=["status", "city", "store_id"]
-    )
+    parser.add_argument("--column", default="status", choices=["status", "city", "store_id"])
     parser.add_argument("--top", type=int, default=3, help="how many values to show")
     parser.add_argument("-v", "--verbose", action="store_true", help="debug logging")
     args = parser.parse_args()

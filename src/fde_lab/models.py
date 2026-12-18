@@ -57,6 +57,13 @@ class Order(BaseModel):
                 return None
         return v
 
+    @field_validator("order_date")
+    @classmethod
+    def not_in_future(cls, v: date) -> date:
+        if v > date.today():
+            raise ValueError("order_date cannot be in the future")
+        return v
+
     @field_validator("city", mode="before")
     @classmethod
     def normalise_city(cls, v: str) -> str:
