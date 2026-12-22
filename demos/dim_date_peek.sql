@@ -1,0 +1,1 @@
+SELECT * FROM dw.dim_date WHERE full_date BETWEEN '2026-11-01' AND '2026-11-04';
