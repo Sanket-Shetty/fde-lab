@@ -22,6 +22,7 @@ fde-lab = "fde_lab:main"
 fde-profile = "fde_lab.cli:main"
 fde-clean = "fde_lab.clean:main"
 fde-load = "fde_lab.load:main"
+fde-fetch = "fde_lab.api_client:main"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]
@@ -53,7 +54,7 @@ disallow_untyped_defs = false  # test functions don't need annotations
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["demos"]  # practice files with deliberate mistakes
+extend-exclude = ["demos", "tools"]  # practice files; tools/ = vendored supplier fake
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

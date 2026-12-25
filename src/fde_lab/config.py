@@ -15,3 +15,11 @@ API_KEY = os.getenv("FRESHCART_API_KEY")  # secret: never hard-code
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://localhost/freshcart_dev")
 # SQLAlchemy wants the driver in the URL: postgresql+psycopg://...
 SQLALCHEMY_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
+
+# Supplier API (chapter 12). Secrets come from .env, never from code.
+SUPPLIER_API_URL = os.getenv("SUPPLIER_API_URL", "http://localhost:8765")
+SUPPLIER_API_KEY = os.getenv("SUPPLIER_API_KEY")
+SUPPLIER_CLIENT_ID = os.getenv("SUPPLIER_CLIENT_ID")
+SUPPLIER_CLIENT_SECRET = os.getenv("SUPPLIER_CLIENT_SECRET")
+SUPPLIER_WEBHOOK_SECRET = os.getenv("SUPPLIER_WEBHOOK_SECRET")
+LANDING_DIR = os.getenv("FC_LANDING_DIR", "data/landing")  # raw API data, unchanged
