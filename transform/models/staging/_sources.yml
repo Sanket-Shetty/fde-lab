@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: app
+    description: FreshCart's app database. We only read it.
+    schema: app
+    tables:
+      - name: stores
+      - name: customers
+      - name: orders
+        description: One row per order; updated_at changes on every edit.

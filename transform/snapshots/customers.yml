@@ -1,0 +1,9 @@
+snapshots:
+  - name: customers_snapshot
+    relation: source('app', 'customers')
+    description: Every version of every customer (SCD type 2).
+    config:
+      schema: snapshots
+      unique_key: customer_id
+      strategy: check          # compare columns; app.customers has no updated_at
+      check_cols: [city, email]

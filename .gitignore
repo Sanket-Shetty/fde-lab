@@ -22,3 +22,6 @@ data/
 .mypy_cache/
 .ruff_cache/
 backups/
+# dbt writes run logs and a machine id here
+logs/
+.user.yml
