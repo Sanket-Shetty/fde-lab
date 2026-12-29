@@ -8,6 +8,6 @@ freshcart:
       port: "{{ env_var('PGPORT', '5432') | as_number }}"
       user: "{{ env_var('PGUSER', env_var('USER')) }}"
       password: "{{ env_var('PGPASSWORD', '') }}"
-      dbname: freshcart_dev
+      dbname: freshcart_wh  # the warehouse (was freshcart_dev)
       schema: analytics  # dbt builds everything in here
       threads: 4

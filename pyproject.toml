@@ -25,6 +25,7 @@ fde-clean = "fde_lab.clean:main"
 fde-load = "fde_lab.load:main"
 fde-fetch = "fde_lab.api_client:main"
 fde-sync = "fde_lab.incremental:main"
+fde-copy-dims = "fde_lab.copy_dims:main"
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]
@@ -56,7 +57,7 @@ disallow_untyped_defs = false  # test functions don't need annotations
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["demos", "tools"]  # practice files; tools/ = vendored supplier fake
+extend-exclude = ["demos", "tools", "orchestrate/.venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

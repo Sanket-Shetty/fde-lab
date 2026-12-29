@@ -13,5 +13,6 @@ select
 from {{ ref('int_orders_enriched') }}
 {% if is_incremental() %}
 -- Only rows changed since the newest one already in this table (a watermark).
-where updated_at > (select max(updated_at) from {{ this }})
+-- coalesce: if this table is empty, max() is NULL and nothing would ever load.
+where updated_at > (select coalesce(max(updated_at), '1970-01-01') from {{ this }})
 {% endif %}

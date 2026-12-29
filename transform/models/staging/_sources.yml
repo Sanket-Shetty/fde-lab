@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: app
     description: FreshCart's app database. We only read it.
-    schema: app
+    schema: stg  # was app
     tables:
       - name: stores
       - name: customers

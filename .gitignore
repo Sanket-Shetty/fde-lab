@@ -25,3 +25,8 @@ backups/
 # dbt writes run logs and a machine id here
 logs/
 .user.yml
+# Airflow: keep our dags/ and env.sh, ignore what it generates
+orchestrate/airflow.cfg
+orchestrate/airflow.db*
+orchestrate/simple_auth_manager_passwords.json.generated
+orchestrate/*.pid
