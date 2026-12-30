@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: finance
+    description: Finance's monthly export, as text (sql/wh/finance.sql).
+    schema: raw
+    tables:
+      - name: finance_sales
+      - name: finance_customers
+  - name: ref
+    description: Maps between systems.
+    schema: ref
+    tables:
+      - name: customer_map
+
+models:
+  - name: stg_finance__sales
+    columns:
+      - name: voucher_no
+        data_tests: [unique, not_null]
+      - name: store_id
+        data_tests: [not_null]  # a branch we don't know
+      - name: posted_day
+        data_tests: [not_null]
+      - name: gross_inr
+        data_tests: [not_null]  # a currency or day without a rate

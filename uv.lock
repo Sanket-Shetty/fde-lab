@@ -592,6 +592,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "pyyaml" },
+    { name = "rapidfuzz" },
     { name = "sqlalchemy" },
 ]
 
@@ -615,6 +616,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "pyyaml", specifier = ">=6.0.5" },
+    { name = "rapidfuzz", specifier = ">=3.14.7" },
     { name = "sqlalchemy", specifier = ">=2.1.10" },
 ]
 

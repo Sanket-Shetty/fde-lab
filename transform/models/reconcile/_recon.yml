@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: recon_orders
+    columns:
+      - name: recon_key
+        data_tests: [unique, not_null]
+  - name: recon_decided
+    columns:
+      - name: correct
+        data_tests: [not_null]  # a difference nobody has explained yet

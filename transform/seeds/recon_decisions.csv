@@ -1,0 +1,13 @@
+applies_to,correct,owner,note
+no amount in the app,finance,app team,Fill in the 8 amounts from finance's vouchers
+"billed, but still pending",finance,app team,Delivered and paid; the status never changed
+sale outside the app,finance,FreshCart,Hotel order by phone; should these go in the app?
+"returned, no credit note",app,finance,Post the 4 credit notes
+another month in India,app,finance,Use Indian days; move 3 vouchers to December
+posted twice,app,finance,Reverse the second voucher
+not posted by finance,app,finance,Post Bengaluru's 7 offline orders of 21 Nov
+1105,app,finance,50 rupees refunded on 6 Nov; finance wasn't told
+1571,app,finance,Typed 1361 instead of 1316
+1102,finance,us,Chennai order our clean-up rejected in chapter 4
+1104,finance,us,Amount was 'abc' in the app export; finance has 720
+1112,app,finance,1-rupee staff test order; cancel the voucher

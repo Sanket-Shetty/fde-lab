@@ -1,0 +1,30 @@
+version: 2
+
+seeds:
+  - name: finance_branch_map
+    description: Finance's branch names -> our store_id. Two spellings for one store are fine.
+    columns:
+      - name: branch
+        data_tests: [unique, not_null]
+  - name: fx_rates
+    description: Rupees per unit of foreign currency, per day. From FreshCart finance.
+    config:
+      column_types: {rate_date: date, inr_per_unit: "numeric(10, 4)"}
+  - name: finance_customer_decisions
+    description: Matches a person decided. They win over fde-match.
+    config:
+      column_types: {account_no: text, customer_id: text, decided_by: text, why: text}
+  - name: finance_order_fixes
+    description: Vouchers with a wrong order number, and the right one.
+    config:
+      column_types: {voucher_no: text, order_id: bigint, why: text}
+  - name: recon_decisions
+    description: Who is right, per reason or per single order (the order wins).
+    config:
+      column_types: {applies_to: text, correct: text, owner: text, note: text}
+    columns:
+      - name: correct
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [app, finance]

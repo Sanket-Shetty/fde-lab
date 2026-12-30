@@ -78,7 +78,8 @@ def freshcart_daily():
     # Checks don't get better by trying again: retries=0.
     contract = shell("check_contract", "uv run fde-quality contract", retries=0)
     gate = shell("quality_gate", f"uv run fde-quality day {DAY}", retries=0)
-    build = shell("dbt_build", "uv run dbt build --exclude-resource-type unit_test", "transform")
+    daily = "uv run dbt build --exclude-resource-type unit_test --exclude tag:monthly"
+    build = shell("dbt_build", daily, "transform")  # finance's file comes once a month
 
     summary = shell(
         "summary",
