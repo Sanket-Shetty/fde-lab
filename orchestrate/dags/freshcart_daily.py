@@ -1,7 +1,8 @@
-"""FreshCart's daily pipeline: ingest -> dbt run -> dbt test -> notify."""
+"""FreshCart's daily pipeline: contract -> ingest -> quality gate -> dbt build -> notify."""
 
 import json
 import os
+import subprocess
 import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -27,14 +28,25 @@ def send(text: str) -> None:
         urllib.request.urlopen(req, timeout=10)
 
 
+FAILED_CHECKS = """
+SELECT check_name || ': ' || detail FROM etl.quality_results
+WHERE status = 'FAIL' AND checked_at = (SELECT max(checked_at) FROM etl.quality_results)
+"""
+
+
 def alert_failure(context) -> None:
     ti = context["ti"]
-    send(f"FAILED {ti.dag_id}.{ti.task_id} run={ti.run_id} try={ti.try_number}")
+    text = f"FAILED {ti.dag_id}.{ti.task_id} run={ti.run_id} try={ti.try_number}"
+    if ti.task_id == "quality_gate":  # say what is wrong with the data, not just "failed"
+        cmd = ["psql", "-d", "freshcart_wh", "-At", "-c", FAILED_CHECKS]
+        found = subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
+        text += "".join(f"\n  - {line}" for line in found.splitlines())
+    send(text)
 
 
-def shell(task_id: str, command: str, folder: str = ".") -> BashOperator:
+def shell(task_id: str, command: str, folder: str = ".", **options) -> BashOperator:
     """A task that runs one of our own commands in the repo, with uv."""
-    return BashOperator(task_id=task_id, bash_command=command, cwd=str(REPO / folder))
+    return BashOperator(task_id=task_id, bash_command=command, cwd=str(REPO / folder), **options)
 
 
 @dag(
@@ -63,9 +75,10 @@ def freshcart_daily():
     sync = shell("sync_orders", f"uv run fde-sync --since '{SINCE}' --until '{UNTIL}'")
     dims = shell("copy_dims", "uv run fde-copy-dims")
 
-    snapshot = shell("dbt_snapshot", "uv run dbt snapshot", "transform")
-    run = shell("dbt_run", "uv run dbt run", "transform")
-    test = shell("dbt_test", "uv run dbt test", "transform")
+    # Checks don't get better by trying again: retries=0.
+    contract = shell("check_contract", "uv run fde-quality contract", retries=0)
+    gate = shell("quality_gate", f"uv run fde-quality day {DAY}", retries=0)
+    build = shell("dbt_build", "uv run dbt build --exclude-resource-type unit_test", "transform")
 
     summary = shell(
         "summary",
@@ -81,7 +94,8 @@ def freshcart_daily():
         send(f"OK {day}: {r['orders']} orders, delivered revenue {r['revenue']}")
 
     supplier_api_up() >> fetch
-    [fetch, sync, dims] >> snapshot >> run >> test >> summary
+    contract >> sync >> dims  # stores after orders: every order's store is there
+    [fetch, dims] >> gate >> build >> summary
     notify(summary.output)
 
 

@@ -1,0 +1,19 @@
+# Data contract: what FreshCart's app team promises about app.orders.
+# Agreed 2026-11-20. Changes need a week's notice to both sides.
+table: app.orders
+owner: FreshCart app team (app-team@freshcart.example)
+used_by: freshcart_daily pipeline, daily revenue dashboard
+
+columns:
+  order_id: {type: bigint, required: true}
+  order_date: {type: date, required: true}
+  customer_id: {type: text, required: true}
+  store_id: {type: text, required: true}
+  status: {type: text, required: true}
+  amount: {type: numeric, required: false, unit: rupees}  # empty while pending
+  updated_at: {type: timestamp with time zone, required: true}
+
+daily:                   # compared with the median of the days before
+  baseline_days: 14
+  orders: {warn: 0.4, error: 0.8}      # 0.4 = 40% away from normal
+  avg_amount: {warn: 0.4, error: 0.8}

@@ -2,10 +2,38 @@ version: 2
 
 sources:
   - name: app
-    description: FreshCart's app database. We only read it.
+    description: FreshCart's app tables, as synced into the warehouse.
     schema: stg  # was app
     tables:
       - name: stores
       - name: customers
       - name: orders
         description: One row per order; updated_at changes on every edit.
+        config:
+          loaded_at_field: updated_at  # the newest change made in the app
+          freshness:
+            warn_after: {count: 1, period: day}
+            error_after: {count: 2, period: day}
+        columns:
+          - name: amount
+            description: Order value in rupees (not paise).
+            data_tests:
+              - in_range:
+                  arguments: {min_value: 0, max_value: 5000}  # agreed with FreshCart
+          - name: store_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('app', 'stores')
+                    field: store_id
+
+  - name: etl
+    description: The pipeline's own bookkeeping.
+    schema: etl
+    tables:
+      - name: watermarks
+        config:
+          loaded_at_field: last_run_at  # when our sync last ran
+          freshness:
+            warn_after: {count: 26, period: hour}
+            error_after: {count: 48, period: hour}

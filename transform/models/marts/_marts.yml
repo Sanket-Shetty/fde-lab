@@ -22,7 +22,8 @@ models:
           - not_null:
               config:
                 where: "order_status = 'delivered'"  # delivered orders must have an amount
-                severity: warn  # 8 known gaps in the app's data, reported to FreshCart
+                warn_if: ">0"   # 8 known gaps, reported to FreshCart
+                error_if: ">8"  # a new one is news: fail
   - name: dim_store
     columns:
       - name: store_id
@@ -31,3 +32,16 @@ models:
     columns:
       - name: date_key
         data_tests: [unique, not_null]
+  - name: mart_store_day
+    description: Orders and revenue per city and day. Feeds the revenue dashboard.
+    config:
+      contract: {enforced: true}  # these columns and types are a promise
+    columns:
+      - {name: order_date, data_type: date}
+      - {name: store_city, data_type: text}
+      - {name: orders, data_type: bigint}
+      - {name: delivered_orders, data_type: bigint}
+      - {name: pending_orders, data_type: bigint}
+      - {name: cancelled_orders, data_type: bigint}
+      - {name: returned_orders, data_type: bigint}
+      - {name: revenue_inr, data_type: "numeric(12, 2)", description: Delivered orders only}

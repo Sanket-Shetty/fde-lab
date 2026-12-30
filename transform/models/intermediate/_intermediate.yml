@@ -1,0 +1,18 @@
+version: 2
+
+unit_tests:
+  - name: order_from_unknown_store_is_kept
+    description: A new store's first order can arrive before the store itself.
+    model: int_orders_enriched
+    given:
+      - input: ref('stg_app__orders')
+        rows:
+          - {order_id: 1, store_id: FC-01}
+          - {order_id: 2, store_id: FC-06}  # not in the stores table yet
+      - input: ref('stg_app__stores')
+        rows:
+          - {store_id: FC-01, store_city: Mumbai}
+    expect:
+      rows:
+        - {order_id: 1, store_id: FC-01, store_city: Mumbai}
+        - {order_id: 2, store_id: FC-06, store_city: Unknown}

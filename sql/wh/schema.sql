@@ -37,6 +37,15 @@ CREATE TABLE IF NOT EXISTS etl.watermarks (
     rows_read   integer NOT NULL DEFAULT 0
 );
 
+-- One row per check and run of fde-quality (chapter 16).
+CREATE TABLE IF NOT EXISTS etl.quality_results (
+    checked_at timestamptz NOT NULL DEFAULT now(),
+    day        date NOT NULL,
+    check_name text NOT NULL,
+    status     text NOT NULL,
+    detail     text NOT NULL
+);
+
 CREATE OR REPLACE VIEW mart.store_day AS
 SELECT order_date, store_id, count(*) AS orders,
        sum(amount) FILTER (WHERE status = 'delivered') AS revenue

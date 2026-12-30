@@ -1,0 +1,10 @@
+version: 2
+
+exposures:
+  - name: daily_revenue_dashboard
+    label: Daily revenue dashboard
+    type: dashboard
+    description: Power BI page the city managers open at 09:00.
+    owner: {name: Priya, email: priya@freshcart.example}
+    depends_on:
+      - ref('mart_store_day')
