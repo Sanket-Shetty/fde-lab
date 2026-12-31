@@ -19,3 +19,9 @@ Once: `psql -d freshcart_wh -f sql/wh/api.sql`, and the three `METRICS_` secrets
 Run: `uv run uvicorn fde_lab.metrics_api.main:app --reload`, then open http://localhost:8000/docs.
 Reading needs `X-API-Key`. Reporting an issue needs a token from `POST /v1/token` (client credentials, 30 minutes).
 Code: `src/fde_lab/metrics_api/` (routes in `main.py`, SQL in `warehouse.py`, fields in `schemas.py`, access in `auth.py`).
+
+## Front ends
+Start the metrics API first (see above).
+- Dashboard for store managers: `uv run streamlit run ui/app.py`, then open http://localhost:8501.
+- Small React page: `cd ui/web && npm install && npm run dev`, then open http://localhost:5173.
+- Power BI: `docs/power-bi.md`.

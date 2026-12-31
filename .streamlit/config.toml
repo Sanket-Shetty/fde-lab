@@ -1,0 +1,8 @@
+[server]
+address = "localhost"  # only this computer; without it, everyone on your wifi can open the app
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#1a7f4b"

@@ -33,3 +33,6 @@ METRICS_API_KEY = os.getenv("METRICS_API_KEY", "")
 METRICS_CLIENT_ID = os.getenv("METRICS_CLIENT_ID", "freshcart-ops")
 METRICS_CLIENT_SECRET = os.getenv("METRICS_CLIENT_SECRET", "")
 METRICS_JWT_SECRET = os.getenv("METRICS_JWT_SECRET", "")
+
+# Where the front ends find that API (chapter 20).
+METRICS_API_URL = os.getenv("METRICS_API_URL", "http://localhost:8000")

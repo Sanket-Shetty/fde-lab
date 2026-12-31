@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>FreshCart</title>
+    <style>
+      body { font-family: sans-serif; margin: 40px; }
+      .big { font-size: 40px; color: #1a7f4b; }
+    </style>
+  </head>
+  <body>
+    <h1>FreshCart</h1>
+    <p id="answer" class="big">?</p>
+    <button id="ask">Is the API healthy?</button>
+
+    <script>
+      const answer = document.querySelector("#answer");
+
+      document.querySelector("#ask").addEventListener("click", async () => {
+        try {
+          const response = await fetch("http://localhost:8000/health");
+          const data = await response.json();
+          answer.textContent = data.status;
+        } catch (error) {
+          answer.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>

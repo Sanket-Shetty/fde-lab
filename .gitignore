@@ -30,3 +30,5 @@ orchestrate/airflow.cfg
 orchestrate/airflow.db*
 orchestrate/simple_auth_manager_passwords.json.generated
 orchestrate/*.pid
+# JavaScript packages
+node_modules/

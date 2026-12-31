@@ -1,0 +1,5 @@
+Revenue = SUM ( revenue[revenue_inr] )
+
+Orders = SUM ( revenue[orders] )
+
+Delivered % = DIVIDE ( SUM ( revenue[delivered_orders] ), [Orders] )
