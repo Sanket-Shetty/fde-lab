@@ -1,0 +1,12 @@
+# nginx fills in ${METRICS_API_KEY} when the container starts.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    # The page may ask for revenue, and nothing else.
+    location = /v1/revenue {
+        limit_except GET { deny all; }
+        proxy_set_header X-API-Key ${METRICS_API_KEY};
+        proxy_pass http://api:8000;
+    }
+}

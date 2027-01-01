@@ -1,0 +1,99 @@
+# All of FreshCart on one computer: docker compose up -d
+name: freshcart
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?add DB_PASSWORD to .env}
+      FC_API_PASSWORD: ${FC_API_PASSWORD:?add FC_API_PASSWORD to .env}
+      TZ: Asia/Kolkata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    ports: [ "127.0.0.1:5433:5432" ]
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-h", "localhost", "-U", "postgres" ]
+      interval: 5s
+      retries: 10
+
+  setup:
+    # fills the database once, then stops
+    build: &airflow-build { context: ., dockerfile: docker/airflow.Dockerfile }
+    image: freshcart-airflow
+    command: bash docker/setup.sh
+    environment: &pipeline-env
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${DB_PASSWORD}
+      DATABASE_URL: postgresql:///freshcart_dev # host and user come from PGHOST, PGUSER
+      WAREHOUSE_URL: postgresql:///freshcart_wh
+      SUPPLIER_API_URL: http://supplier:8765
+      SUPPLIER_CLIENT_ID: ${SUPPLIER_CLIENT_ID}
+      SUPPLIER_CLIENT_SECRET: ${SUPPLIER_CLIENT_SECRET}
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:${DB_PASSWORD}@db/airflow
+      TZ: Asia/Kolkata
+    volumes: [ "./data:/opt/fde-lab/data" ]
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: .
+    image: freshcart-app
+    environment:
+      METRICS_DATABASE_URL: postgresql://fc_api:${FC_API_PASSWORD}@db/freshcart_wh
+      METRICS_API_KEY: ${METRICS_API_KEY}
+      METRICS_CLIENT_SECRET: ${METRICS_CLIENT_SECRET}
+      METRICS_JWT_SECRET: ${METRICS_JWT_SECRET}
+    ports: [ "127.0.0.1:8001:8000" ]
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health').raise_for_status()" ]
+      interval: 10s
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  ui:
+    # the same image as the API, with another command
+    build: .
+    image: freshcart-app
+    command: streamlit run ui/app.py
+    environment:
+      METRICS_API_URL: http://api:8000
+      METRICS_API_KEY: ${METRICS_API_KEY}
+      METRICS_CLIENT_SECRET: ${METRICS_CLIENT_SECRET}
+      STREAMLIT_SERVER_ADDRESS: 0.0.0.0
+      STREAMLIT_SERVER_HEADLESS: "true"
+    ports: [ "127.0.0.1:8502:8501" ]
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build: ui/web
+    image: freshcart-web
+    environment:
+      METRICS_API_KEY: ${METRICS_API_KEY}
+    ports: [ "127.0.0.1:5174:80" ]
+    depends_on:
+      api: { condition: service_healthy }
+
+  supplier:
+    # the fake supplier needs only Python, so no image of our own
+    image: python:3.12-slim
+    command: python -u /tools/supplier_api.py
+    environment:
+      SUPPLIER_HOST: 0.0.0.0
+      SUPPLIER_CLIENT_ID: ${SUPPLIER_CLIENT_ID}
+      SUPPLIER_CLIENT_SECRET: ${SUPPLIER_CLIENT_SECRET}
+    volumes: [ "./tools:/tools:ro" ]
+
+  airflow:
+    build: *airflow-build
+    image: freshcart-airflow
+    environment: *pipeline-env
+    volumes: [ "./data:/opt/fde-lab/data" ]
+    ports: [ "127.0.0.1:8081:8080" ]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:

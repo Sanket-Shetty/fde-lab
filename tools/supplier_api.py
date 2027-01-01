@@ -20,6 +20,7 @@ from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+HOST = os.getenv("SUPPLIER_HOST", "127.0.0.1")  # in a container: 0.0.0.0
 PORT = 8765
 API_KEY = os.getenv("SUPPLIER_API_KEY", "fc-demo-key-123")
 CLIENT_ID = os.getenv("SUPPLIER_CLIENT_ID", "freshcart")
@@ -161,4 +162,4 @@ if __name__ == "__main__":
         send_webhook(sys.argv[2])
     else:
         print(f"GreenLeaf supplier API on http://localhost:{PORT}" + ("  (flaky mode)" if FLAKY else ""))
-        ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+        ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

@@ -30,7 +30,8 @@ def send(text: str) -> None:
 
 FAILED_CHECKS = """
 SELECT check_name || ': ' || detail FROM etl.quality_results
-WHERE status = 'FAIL' AND checked_at = (SELECT max(checked_at) FROM etl.quality_results)
+WHERE status = 'FAIL'
+  AND checked_at = (SELECT max(checked_at) FROM etl.quality_results WHERE day = '{day}')
 """
 
 
@@ -38,7 +39,8 @@ def alert_failure(context) -> None:
     ti = context["ti"]
     text = f"FAILED {ti.dag_id}.{ti.task_id} run={ti.run_id} try={ti.try_number}"
     if ti.task_id == "quality_gate":  # say what is wrong with the data, not just "failed"
-        cmd = ["psql", "-d", "freshcart_wh", "-At", "-c", FAILED_CHECKS]
+        day = context["data_interval_start"].in_timezone("Asia/Kolkata").to_date_string()
+        cmd = ["psql", "-d", "freshcart_wh", "-At", "-c", FAILED_CHECKS.format(day=day)]
         found = subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
         text += "".join(f"\n  - {line}" for line in found.splitlines())
     send(text)

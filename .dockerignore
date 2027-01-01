@@ -1,0 +1,14 @@
+# Never copy these into an image. **/ means: in every folder.
+**/.env
+**/.venv
+**/node_modules
+**/dist
+**/__pycache__
+**/.*_cache
+**/logs
+**/target
+.git
+data
+# What Airflow writes on your Mac
+orchestrate/airflow*
+orchestrate/simple_auth*

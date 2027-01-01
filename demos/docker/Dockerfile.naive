@@ -1,0 +1,6 @@
+# A first try. It works, but it has four problems.
+FROM python:3.12
+WORKDIR /app
+COPY . .
+RUN pip install .
+CMD ["uvicorn", "fde_lab.metrics_api.main:app"]

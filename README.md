@@ -25,3 +25,24 @@ Start the metrics API first (see above).
 - Dashboard for store managers: `uv run streamlit run ui/app.py`, then open http://localhost:8501.
 - Small React page: `cd ui/web && npm install && npm run dev`, then open http://localhost:5173.
 - Power BI: `docs/power-bi.md`.
+
+## Everything in Docker
+Needs Docker Desktop, the raw files in `data/freshcart_raw`, and a filled `.env` (see `.env.example`).
+
+    docker compose up -d         # start; the first time takes several minutes
+    docker compose ps -a         # setup should say Exited (0), the others Up
+    docker compose logs -f api   # follow the log of one service
+    docker compose down          # stop; the data stays
+    docker compose down -v       # stop and DELETE the database
+
+| What | Address |
+|---|---|
+| Dashboard | http://localhost:8502 |
+| React page | http://localhost:5174 |
+| Metrics API | http://localhost:8001/docs |
+| Airflow (user `admin`) | http://localhost:8081 |
+| Postgres | localhost:5433, user `postgres` |
+
+Airflow's password: `docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated`
+
+This setup is for one laptop: the pipeline uses the database superuser, and nothing has HTTPS.
