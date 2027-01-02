@@ -1,0 +1,64 @@
+# Runs on every pull request, and again when it's merged.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read # it may read our code, nothing else
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      floci: # the practice AWS, for the S3 tests
+        image: floci/floci:2.8.0
+        ports: ["4566:4566"]
+    env:
+      AWS_ENDPOINT_URL: http://localhost:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: ap-south-1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-java@v6 # for Spark
+        with: { distribution: temurin, java-version: "21" }
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src tests
+      - run: mkdir -p data && cp -R ci/freshcart_raw data/
+      - run: uv run pytest -q
+
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: only-for-ci, TZ: Asia/Kolkata }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: only-for-ci
+      FC_API_PASSWORD: only-for-ci
+      DATABASE_URL: postgresql:///freshcart_dev
+      WAREHOUSE_URL: postgresql:///freshcart_wh
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: mkdir -p data && cp -R ci/freshcart_raw data/
+      - name: Load November into an empty Postgres
+        run: |
+          psql -q -f docker/init-db.sql
+          bash docker/setup.sh
+      - name: dbt build and test
+        run: uv run dbt build --exclude tag:monthly
+        working-directory: transform
