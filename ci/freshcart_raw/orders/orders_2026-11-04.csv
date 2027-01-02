@@ -1,0 +1,7 @@
+order_id,order_date,customer_id,store_id,city,status,amount
+1101,2026-11-04,C010,FC-01,Mumbai,delivered,"1,250.00"
+1102,2026-11-04,C022,FC-06,Chennai,delivered,640.00
+1103,2026-11-04,C031,FC-03,Bangalore,refunded,310.50
+1104,2026-11-04,C005,FC-02,Pune,delivered,abc
+1105,2026-11-04,C017,FC-05, Hyderabad ,Delivered,880.00
+1106,2026-11-04,C012,FC-04,Delhi,pending,

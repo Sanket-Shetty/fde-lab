@@ -1,0 +1,37 @@
+order_id,order_date,customer_id,store_id,city,status,amount
+1061,2026-11-03,C009,FC-02,pune,pending,459.00
+1062,2026-11-03,C007,FC-03,Bengaluru,delivered,2036.50
+1063,2026-11-03,C036,FC-02,Pune,delivered,283.25
+1064,2026-11-03,C019,FC-04,New Delhi,pending,2032.25
+1065,2026-11-03,C038,FC-02,Pune,Delivered,628.99
+1066,2026-11-03,C008,FC-05,Hyderabad,delivered,325.50
+1067,2026-11-03,C033,FC-04,New Delhi,delivered,1761.99
+1068,2026-11-03,C035,FC-05,Hyderabad,delivered,2243.50
+1069,2026-11-03,C009,FC-05,Hyderabad,delivered,1949.50
+1070,2026-11-03,C018,FC-04,Delhi,delivered,1416.25
+1071,2026-11-03,C040,FC-01,mumbai,delivered,1697.99
+1072,2026-11-03,C005,FC-02,pune,Delivered,2139.25
+1073,2026-11-03,C025,FC-04,Delhi,delivered,1729.25
+1074,2026-11-03,C019,FC-05,Hyderabad,delivered,129.99
+1075,2026-11-03,C019,FC-03,Bangalore,Delivered,127.00
+1076,2026-11-03,C028,FC-03,Bangalore,cancelled,1953.99
+1077,2026-11-03,C021,FC-03,Bangalore,Delivered,926.99
+1078,2026-11-03,C034,FC-04,Delhi,Delivered,892.99
+1079,2026-11-03,C029,FC-05,Hyderabad,returned,101.99
+1080,2026-11-03,C031,FC-03,Bengaluru,delivered,
+1081,2026-11-03,C040,FC-02,Pune,delivered,1105.50
+1082,2026-11-03,C018,FC-03,Bangalore,delivered,1891.99
+1083,2026-11-03,C025,FC-05,Hyderabad,Delivered,
+1084,2026-11-03,C013,FC-04,New Delhi,pending,437.00
+1085,2026-11-03,C039,FC-01,mumbai,delivered,748.99
+1086,2026-11-03,C036,FC-03,Bangalore,delivered,362.00
+1087,2026-11-03,C003,FC-05,Hyderabad,CANCELLED,1992.99
+1088,2026-11-03,C003,FC-03,Bengaluru,delivered,1405.00
+1089,2026-11-03,C034,FC-01,Mumbai,delivered,656.99
+1090,2026-11-03,C002,FC-02,pune,pending,NULL
+1091,2026-11-03,C018,FC-04,Delhi,delivered,
+1092,2026-11-03,C032,FC-02,Pune,CANCELLED,110.50
+1093,2026-11-03,C020,FC-02,pune,pending,1310.25
+1094,2026-11-03,C025,FC-01,mumbai,delivered,239.50
+1068,2026-11-03,C035,FC-05,Hyderabad,delivered,2243.50
+1077,2026-11-03,C021,FC-03,Bangalore,Delivered,926.99
