@@ -62,3 +62,18 @@ jobs:
       - name: dbt build and test
         run: uv run dbt build --exclude tag:monthly
         working-directory: transform
+
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with: { terraform_version: 1.17.3 }
+      - run: terraform fmt -check -recursive infra
+      - name: Is every folder valid?
+        run: |
+          for dir in shared staging production; do
+            terraform -chdir=infra/$dir init -backend=false -lockfile=readonly
+            terraform -chdir=infra/$dir validate
+          done

@@ -12,7 +12,8 @@ services:
     ports: # 127.0.0.1: only this Mac. Floci controls Docker, so never open it to the wifi.
       - "127.0.0.1:4566:4566" # the AWS API
       - "127.0.0.1:7001-7005:7001-7005" # databases
-      - "127.0.0.1:8088:8088" # our load balancer
+      - "127.0.0.1:8088:8088" # load balancer: staging
+      - "127.0.0.1:8089:8089" # load balancer: production
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock # it starts real containers for us
       - floci-data:/app/data
