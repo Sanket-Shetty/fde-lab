@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Copy the warehouse from this Mac's Postgres into RDS, and create the API's own user. Safe to run again.
+# Copy the warehouse from Postgres into RDS, and create the API's user: bash cloud/load-db.sh staging
 set -euo pipefail
+ENV=${1:?staging or production}
 source .env
-read -r HOST PORT < <(aws rds describe-db-instances --db-instance-identifier freshcart \
+read -r HOST PORT < <(aws rds describe-db-instances --db-instance-identifier "freshcart-$ENV" \
     --query "DBInstances[0].Endpoint.[Address,Port]" --output text)
 
 # Only the tables that the API reads. Views need more tables, and nobody asks for them here.
@@ -18,4 +19,4 @@ psql -q -v ON_ERROR_STOP=1 <<'SQL'
 \getenv pw RDS_API_PASSWORD
 ALTER ROLE fc_api PASSWORD :'pw';
 SQL
-echo "orders in RDS: $(psql -Atc 'SELECT count(*) FROM analytics.fct_orders')"
+echo "orders in $ENV: $(psql -Atc 'SELECT count(*) FROM analytics.fct_orders')"

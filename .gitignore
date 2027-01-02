@@ -32,3 +32,8 @@ orchestrate/simple_auth_manager_passwords.json.generated
 orchestrate/*.pid
 # JavaScript packages
 node_modules/
+# Terraform: downloads, and state that is not in S3
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
