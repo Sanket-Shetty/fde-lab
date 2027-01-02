@@ -1,0 +1,83 @@
+# A merge to main goes to staging. Production waits until a person presses "Run workflow".
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: deploy # one at a time, the next one waits
+
+env:
+  TARGET: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'staging' }}
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' # no button for a branch that nobody has reviewed
+    runs-on: ubuntu-24.04-arm # our containers are ARM, like on your Mac
+    timeout-minutes: 25
+    environment: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'staging' }}
+    env:
+      # Practice AWS. For a real account: delete this block and the two "Practice" steps,
+      # and log in with aws-actions/configure-aws-credentials and a role (OIDC), never with a key.
+      AWS_ENDPOINT_URL: http://localhost.floci.io:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: ap-south-1
+      # The database that we copy from: filled by docker/setup.sh, like in ci.yml
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: only-for-ci
+      FC_API_PASSWORD: only-for-ci
+      DATABASE_URL: postgresql:///freshcart_dev
+      WAREHOUSE_URL: postgresql:///freshcart_wh
+      TZ: Asia/Kolkata
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: only-for-ci, TZ: Asia/Kolkata }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: hashicorp/setup-terraform@v4
+        with: { terraform_version: 1.17.3, terraform_wrapper: false }
+
+      - name: "Practice: start Floci"
+        run: docker compose -f cloud/floci.yaml up -d --wait
+      - name: "Practice: new passwords for this run"
+        run: |
+          for name in METRICS_API_KEY METRICS_CLIENT_SECRET METRICS_JWT_SECRET RDS_ADMIN_PASSWORD RDS_API_PASSWORD; do
+            value=$(openssl rand -hex 16)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> .env
+          done
+          echo "TF_VAR_db_admin_password=$(grep ^RDS_ADMIN_PASSWORD= .env | cut -d= -f2)" >> "$GITHUB_ENV"
+
+      - name: Build the warehouse
+        run: |
+          uv sync --locked
+          mkdir -p data && cp -R ci/freshcart_raw data/
+          psql -q -f docker/init-db.sql
+          bash docker/setup.sh
+
+      - name: Infrastructure
+        run: |
+          bash cloud/bootstrap.sh
+          for dir in shared "$TARGET"; do
+            terraform -chdir="infra/$dir" init
+            terraform -chdir="infra/$dir" apply -auto-approve
+          done
+      - name: Data and secrets
+        run: |
+          bash cloud/load-db.sh "$TARGET"
+          bash cloud/secret.sh "$TARGET"
+      - name: Release
+        run: |
+          bash cloud/build.sh
+          bash cloud/deploy.sh "$TARGET"
+      - name: Smoke test
+        run: bash cloud/smoke.sh "$TARGET"
