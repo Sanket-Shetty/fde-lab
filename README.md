@@ -46,3 +46,16 @@ Needs Docker Desktop, the raw files in `data/freshcart_raw`, and a filled `.env`
 Airflow's password: `docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated`
 
 This setup is for one laptop: the pipeline uses the database superuser, and nothing has HTTPS.
+
+## AWS (practiced with Floci)
+Floci is a free AWS emulator in Docker. In every new terminal tab: `source cloud/env.sh`.
+
+    docker compose -f cloud/floci.yaml up -d --wait   # start the practice AWS
+    bash cloud/network.sh      # security groups
+    bash cloud/load-db.sh      # copy the warehouse into RDS
+    bash cloud/secret.sh       # secrets from .env into Secrets Manager
+    bash cloud/platform.sh     # role, cluster, logs, load balancer
+    bash cloud/deploy.sh       # build this commit, push it, run it
+    bash cloud/destroy.sh      # delete everything again
+
+`cloud/destroy.sh` refuses to run against a real account without `--real`.

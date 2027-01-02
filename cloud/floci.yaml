@@ -1,0 +1,24 @@
+# A practice AWS on this computer. Start: docker compose -f cloud/floci.yaml up -d --wait
+name: floci
+services:
+  floci:
+    image: floci/floci:2.8.0
+    environment:
+      FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED: "true" # check permissions, like the real AWS
+      FLOCI_STORAGE_MODE: hybrid # remember everything after a restart
+      FLOCI_HOSTNAME: localhost.floci.io # one name that works on the Mac and in containers
+      FLOCI_SERVICES_RDS_ENDPOINT_HOST: localhost.floci.io
+      FLOCI_DOCKER_NETWORK: floci
+    ports: # 127.0.0.1: only this Mac. Floci controls Docker, so never open it to the wifi.
+      - "127.0.0.1:4566:4566" # the AWS API
+      - "127.0.0.1:7001-7005:7001-7005" # databases
+      - "127.0.0.1:8088:8088" # our load balancer
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock # it starts real containers for us
+      - floci-data:/app/data
+    networks:
+      default: { aliases: [localhost.floci.io] }
+volumes:
+  floci-data:
+networks:
+  default: { name: floci }

@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "boto3>=1.45.11",
     "dbt-postgres>=1.11.0",
     "fastapi>=0.170.7",
     "httpx>=0.29.0",
@@ -36,6 +37,7 @@ fde-fetch = "fde_lab.api_client:main"
 fde-sync = "fde_lab.incremental:main"
 fde-copy-dims = "fde_lab.copy_dims:main"
 fde-quality = "fde_lab.quality:main"
+fde-upload = "fde_lab.raw_store:main"
 fde-match = "fde_lab.match_customers:main"
 fde-spark-mart = "fde_lab.spark_mart:main"
 
@@ -45,6 +47,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "boto3-stubs[s3]>=1.45.11",
     "httpx2>=2.18.4",
     "mypy>=2.5.0",
     "pandas-stubs>=3.1.2.261202",

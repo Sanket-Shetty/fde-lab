@@ -30,6 +30,7 @@ METRICS_DATABASE_URL = os.getenv(
     "METRICS_DATABASE_URL", "postgresql://fc_api@localhost/freshcart_wh"
 )
 METRICS_API_KEY = os.getenv("METRICS_API_KEY", "")
+APP_VERSION = os.getenv("APP_VERSION", "dev")  # which commit is running? (chapter 22)
 METRICS_CLIENT_ID = os.getenv("METRICS_CLIENT_ID", "freshcart-ops")
 METRICS_CLIENT_SECRET = os.getenv("METRICS_CLIENT_SECRET", "")
 METRICS_JWT_SECRET = os.getenv("METRICS_JWT_SECRET", "")

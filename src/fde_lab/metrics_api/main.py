@@ -54,7 +54,7 @@ def database_down(request: Request, err: psycopg.OperationalError) -> JSONRespon
 @app.get("/health")
 def health(wh: WarehouseDep) -> dict[str, str]:
     wh.ping()
-    return {"status": "ok"}
+    return {"status": "ok", "version": config.APP_VERSION}
 
 
 @app.get("/v1/stores")

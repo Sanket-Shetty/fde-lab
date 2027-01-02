@@ -1,0 +1,58 @@
+{
+    "family": "freshcart-api",
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "networkMode": "awsvpc",
+    "cpu": "256",
+    "memory": "512",
+    "runtimePlatform": {
+        "cpuArchitecture": "ARM64",
+        "operatingSystemFamily": "LINUX"
+    },
+    "executionRoleArn": "arn:aws:iam::ACCOUNT:role/freshcart-api-execution",
+    "containerDefinitions": [
+        {
+            "name": "api",
+            "image": "IMAGE",
+            "essential": true,
+            "portMappings": [
+                {
+                    "containerPort": 8000
+                }
+            ],
+            "environment": [
+                {
+                    "name": "APP_VERSION",
+                    "value": "VERSION"
+                }
+            ],
+            "secrets": [
+                {
+                    "name": "METRICS_DATABASE_URL",
+                    "valueFrom": "SECRET:METRICS_DATABASE_URL::"
+                },
+                {
+                    "name": "METRICS_API_KEY",
+                    "valueFrom": "SECRET:METRICS_API_KEY::"
+                },
+                {
+                    "name": "METRICS_CLIENT_SECRET",
+                    "valueFrom": "SECRET:METRICS_CLIENT_SECRET::"
+                },
+                {
+                    "name": "METRICS_JWT_SECRET",
+                    "valueFrom": "SECRET:METRICS_JWT_SECRET::"
+                }
+            ],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/freshcart/api",
+                    "awslogs-region": "ap-south-1",
+                    "awslogs-stream-prefix": "api"
+                }
+            }
+        }
+    ]
+}
